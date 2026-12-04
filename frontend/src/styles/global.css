@@ -408,6 +408,11 @@ details.more summary svg { color:var(--accent); }
 .m-actions { display:flex; gap:10px; }
 .m-title { display:flex; align-items:center; gap:12px; font-size:19px; font-weight:750; min-width:0; }
 .m-title span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* long page titles on narrow phones: two lines instead of being cut */
+@media (max-width: 430px) {
+  .m-title { font-size:17px; }
+  .m-title span { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.15; }
+}
 
 .bottom-nav .tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 0 7px; color:var(--text-2);
   font-size:12px; font-weight:600; background:none; border:none; font-family:inherit; cursor:pointer; text-decoration:none !important; position:relative; }

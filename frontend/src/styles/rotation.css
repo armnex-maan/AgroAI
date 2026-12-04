@@ -287,7 +287,7 @@
   .vp-years { grid-template-columns:repeat(5, 92px); }
 }
 @media (max-width: 520px) {
-  .vp-notes { top:12px; bottom:auto; left:74px; right:10px; }
+  .vp-notes { top:12px; bottom:auto; left:88px; right:10px; }   /* clear of the 64 px compass */
   .vp-notes span { font-size:10.5px; padding:3px 7px; text-align:right; }
 }
 /* crop catalogue */
