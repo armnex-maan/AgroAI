@@ -14,10 +14,13 @@ la rotazione delle colture e la pianificazione 3D dell'azienda agricola.
 ![ESP32](https://img.shields.io/badge/ESP32-LoRa_868-E7352C?logo=espressif&logoColor=white)
 ![Licenza](https://img.shields.io/badge/licenza-tutti_i_diritti_riservati-lightgrey)
 
-[Funzioni](#funzioni) · [Screenshot](#screenshot) · [Architettura](#architettura) · [Avvio rapido](#avvio-rapido) ·
-[Stato del progetto](#stato-del-progetto) · [Documentazione](#documentazione)
+[Salute delle piante](#salute-delle-piante-malattie-dalla-foto) · [Funzioni](#funzioni) · [Screenshot](#screenshot) ·
+[Architettura](#architettura) · [Avvio rapido](#avvio-rapido) · [Stato del progetto](#stato-del-progetto) · [Documentazione](#documentazione)
 
-<img src="docs/images/planner-3d.png" alt="Visual Farm Planner 3D di AgroAI" width="900">
+<img src="docs/images/home.png" alt="Home di AgroAI: stato del campo, consiglio AI e accessi rapidi" width="900">
+
+<sub>La Home: umidità e pH del terreno, temperatura, meteo e consiglio del giorno. In questa immagine i valori vengono dal simulatore
+e sono etichettati come dati di prova.</sub>
 
 </div>
 
@@ -32,6 +35,44 @@ in indicazioni comprensibili, **sempre con la fonte dei dati e senza presentare 
 La piattaforma funziona anche **senza hardware**, grazie a un simulatore realistico: ogni dato porta l'etichetta della sua
 origine (`DEMO`, `SENSORE`, previsione, inserito a mano) e i dati simulati non si mescolano mai con quelli reali.
 
+## Salute delle piante: malattie dalla foto
+
+Fai una foto a una foglia o a un frutto: AgroAI misura i sintomi nella foto, propone le **cause possibili in ordine di
+compatibilità** e spiega cosa fare, con i rimedi naturali e la fonte. È una **valutazione visiva, non una diagnosi di
+laboratorio**: ogni risultato dice cosa la foto non permette di capire e come verificarlo in campo.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/vision.png" alt="Analisi di una foglia di pomodoro"><br><sub><b>Analisi della foto</b> — coltura riconosciuta, sintomi visti, cosa la foto non dice, parti della foglia misurate</sub></td>
+<td width="50%"><img src="docs/images/vision-map.png" alt="Mappa dei sintomi"><br><sub><b>Mappa dei sintomi</b> — ogni pixel classificato: verde sano, ingiallito, secco o marrone, patina biancastra</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/images/vision-causes.png" alt="Cause possibili e cosa fare"><br><sub><b>Cause possibili e cosa fare</b> — compatibilità, indizi a favore, parere dell'IA, cura, rimedi naturali, prevenzione e come esserne sicuri, con la fonte (es. UC IPM)</sub></td>
+</tr>
+</table>
+
+**Come funziona**
+1. **Misura dei colori:** la foto viene divisa in tessuto sano, ingiallito (clorosi), secco o marrone (necrosi) e patina
+   biancastra, in percentuale. È la parte misurata, non stimata.
+2. **Modello per immagini AgroAI (v4):** DINOv2-small (Meta) estrae le caratteristiche della foto e un classificatore
+   addestrato su 9 dataset pubblici (PlantDoc, PlantVillage, dataset di pomodoro, agrumi, ortaggi, frutti e pero) indica
+   coltura e condizione. Nel giudizio finale conta **solo come indizio**, pesato con la sua accuratezza su foto reali.
+3. **Parere dell'IA sulla foto (facoltativo):** un modello visivo (configurabile; di serie NVIDIA Nemotron VL) descrive i
+   sintomi ma può scegliere solo tra le 25 cause della base di conoscenza di AgroAI: non può inventarne altre.
+4. **Motore differenziale:** unisce misura, modello, parere dell'IA, risposte dell'agricoltore e dati dei sensori (per
+   esempio l'umidità del terreno) e ordina le cause in *probabile / possibile / improbabile*, con gli indizi a favore e contro.
+
+**Accuratezza del modello v4 su foto reali mai viste in addestramento**
+
+| Prova | Foto | Causa giusta | Classe giusta tra le prime 3 |
+|---|---|---|---|
+| Tutte le foto di prova | 1.813 | 94,0% | 98,8% |
+| Prova più difficile (PlantDoc + MultiFruit) | 375 | 87,2% | 96,0% |
+
+I valori su serra, frutti e ortaggi sono probabilmente ottimistici (piante simili fotografate più volte). Il modello non
+conosce alcune malattie del frutto (per esempio peronospora e marciume apicale): per questo il suo «sì» sui frutti conta poco.
+Dettagli, dataset e limiti in [docs/plant-model.md](docs/plant-model.md).
+
 ## Funzioni
 
 | Modulo | Cosa fa |
@@ -43,7 +84,8 @@ origine (`DEMO`, `SENSORE`, previsione, inserito a mano) e i dati simulati non s
 | **Visual Farm Planner 3D** | L'azienda in 3D: terreno, colture con modelli botanici e fasi di crescita, serre, edifici, strade, frutteti, irrigazione. Editor per spostare e ridimensionare le parti, filari dichiarati, versioni salvate con ripristino. |
 | **Generatore AI di layout** | Fino a tre proposte di suddivisione di un appezzamento, ognuna con il piano di rotazione calcolato dal motore e cifre per confrontarle. |
 | **Consigli irrigui** | Fabbisogno mese per mese con Kc da FAO-56 (tabella 12) × ET0 locale meno la pioggia utile; sistema suggerito accanto a quello dichiarato; dimostrazione animata di goccia, pioggia e solchi. |
-| **Salute delle piante e rimedi** | Valutazione visiva da foto (non una diagnosi), catalogo di rimedi naturali e biologici con fonti EPPO/UE. |
+| **Salute delle piante** | Foto di foglie e frutti → misura dei sintomi, cause possibili in ordine di compatibilità (25 cause), cura, prevenzione e verifica con fonti. Modello per immagini addestrato su 9 dataset pubblici; parere dell'IA limitato alla base di conoscenza. Valutazione visiva, non una diagnosi. |
+| **Rimedi naturali** | Catalogo di 36 rimedi (insetti utili, microrganismi, prodotti ammessi in biologico, pratiche) collegati ai problemi delle piante, con fonti EPPO/UE. |
 | **Dispositivi** | Registrazione dei nodi ESP32, segreto per dispositivo, download di `config.h`, firmware per nodo LoRa e gateway. |
 | **IA modulare** | Spiegazioni testuali opzionali con fornitori intercambiabili (Anthropic, NVIDIA, Ollama locale o nessuno). L'IA riscrive i risultati delle regole: non introduce nuove misure. |
 
@@ -55,6 +97,10 @@ origine (`DEMO`, `SENSORE`, previsione, inserito a mano) e i dati simulati non s
 <td width="50%"><img src="docs/images/planner-2d.png" alt="Planner 2D"><br><sub><b>Vista 2D</b> — parti dell'appezzamento colorate per coltura</sub></td>
 </tr>
 <tr>
+<td><img src="docs/images/vision.png" alt="Salute delle piante"><br><sub><b>Salute delle piante</b> — analisi di una foto di pomodoro</sub></td>
+<td><img src="docs/images/remedies.png" alt="Rimedi naturali"><br><sub><b>Rimedi naturali</b> — catalogo con fonti</sub></td>
+</tr>
+<tr>
 <td><img src="docs/images/crop-advisor.png" alt="Crop Advisor"><br><sub><b>Crop Advisor</b> — scelta del campo sulla mappa satellitare</sub></td>
 <td><img src="docs/images/acoustic-lab.png" alt="AgroSound"><br><sub><b>AgroSound</b> — analisi acustica con esito verificabile</sub></td>
 </tr>
@@ -63,7 +109,7 @@ origine (`DEMO`, `SENSORE`, previsione, inserito a mano) e i dati simulati non s
 <td><img src="docs/images/rotation-map.png" alt="Rotazione colturale"><br><sub><b>Rotazione colturale</b> — appezzamenti, storico e piano</sub></td>
 </tr>
 <tr>
-<td><img src="docs/images/home.png" alt="Home"><br><sub><b>Home</b> — stato del campo e accessi rapidi</sub></td>
+<td><img src="docs/images/sensors.png" alt="Analisi dei sensori"><br><sub><b>Analisi dei sensori</b> — andamento delle misure nel tempo</sub></td>
 <td><img src="docs/images/devices.png" alt="Dispositivi ESP32"><br><sub><b>Dispositivi ESP32</b> — registrazione e configurazione dei nodi</sub></td>
 </tr>
 </table>

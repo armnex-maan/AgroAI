@@ -13,6 +13,23 @@ AgroAI usa componenti e dati di altri autori. Restano soggetti alle loro licenze
 
 I file dei modelli non sono inclusi nel repository: vengono scaricati in `backend/media/models` (vedi `docs/plant-model.md`).
 
+## Dataset usati per addestrare il modello delle piante
+
+| Dataset | Licenza |
+|---|---|
+| PlantDoc (Singh et al. 2020) | CC BY 4.0 |
+| PlantVillage (Mohanty et al. 2016) | CC BY-SA 3.0 |
+| MultiFruit-6D / ABCGMP (MNIT Jaipur) | CC BY 4.0 |
+| Tomato Disease (Liu 2025, Data in Brief 63:112032) | CC BY 4.0 |
+| Citrus Fruits and Leaves (Rauf et al. 2019) | CC BY 4.0 |
+| Comprehensive Vegetable Leaf Disease (Ikteshad et al. 2025) | CC BY 4.0 |
+| Unified Tomato Ripeness (Karkooti 2026) | CC BY 4.0 |
+| Fresh and Rotten Fruits (Sultana et al. 2022) | CC BY 4.0 |
+| DiaMOS Plant – pero (Fenu & Malloci 2021) | CC BY 4.0 |
+
+Le foto dei dataset non sono nel repository. Il modello addestrato deriva anche da PlantVillage (CC BY-SA 3.0): in caso di
+distribuzione va citata la fonte e valutato l'obbligo di «condividi allo stesso modo».
+
 ## Dati
 
 | Fonte | Uso | Licenza / condizioni |
