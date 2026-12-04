@@ -1,0 +1,41 @@
+AgroAI
+Copyright (c) 2026 armnex-maan. Tutti i diritti riservati. / All rights reserved.
+
+ITALIANO
+
+Il software, la documentazione, i modelli 3D, i progetti hardware e ogni altro contenuto di questo repository
+(insieme, "il Progetto") sono di proprieta' esclusiva del titolare indicato sopra.
+
+Il Progetto e' reso visibile pubblicamente al solo scopo di consultazione. Salvo autorizzazione scritta del titolare,
+NON e' concesso:
+  - copiare, modificare, unire, pubblicare, distribuire, concedere in sublicenza o vendere il Progetto o sue parti;
+  - usare il Progetto, in tutto o in parte, per prodotti o servizi, commerciali o non commerciali;
+  - creare opere derivate dal Progetto.
+
+La consultazione e la creazione di un fork tramite le funzioni di GitHub restano possibili nei limiti dei Termini di
+servizio di GitHub; cio' non concede alcuna licenza d'uso.
+
+Le componenti di terze parti incluse o richiamate dal Progetto restano soggette alle rispettive licenze, elencate in
+THIRD_PARTY_NOTICES.md. Questa licenza non le modifica.
+
+IL PROGETTO E' FORNITO "COSI' COM'E'", SENZA GARANZIE DI ALCUN TIPO, ESPLICITE O IMPLICITE. I consigli agronomici
+prodotti dal software sono indicazioni da verificare e non sostituiscono il parere di un agronomo ne' le norme vigenti.
+
+Per richieste di autorizzazione: aprire una issue nel repository GitHub del Progetto.
+
+ENGLISH
+
+The software, documentation, 3D models, hardware designs and all other content of this repository (together,
+"the Project") are the exclusive property of the copyright holder named above.
+
+The Project is publicly visible for viewing purposes only. Unless the copyright holder gives written permission,
+you may NOT copy, modify, merge, publish, distribute, sublicense or sell the Project or any part of it, use it in
+whole or in part in any product or service (commercial or not), or create derivative works.
+
+Viewing and forking through GitHub's features remain possible within GitHub's Terms of Service; this grants no
+licence to use the Project.
+
+Third-party components included in or referenced by the Project remain under their own licences, listed in
+THIRD_PARTY_NOTICES.md.
+
+THE PROJECT IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
