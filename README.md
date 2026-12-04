@@ -1,87 +1,205 @@
-# AGROAI — Agricultural Intelligence Platform
+<div align="center">
 
-Modular AI platform for agricultural monitoring: IoT sensor telemetry, bioacoustic analysis, computer vision, predictive analytics, and decision support. Designed to run **without hardware** via a realistic simulation engine, and ready for ESP32 / MQTT / RS485 / LoRa integration later.
+# AgroAI
 
-## What works today
+**Dai dati agricoli all'intelligenza agricola.**
+Piattaforma modulare per il monitoraggio del campo, l'analisi acustica, i consigli colturali,
+la rotazione delle colture e la pianificazione 3D dell'azienda agricola.
 
-- **Acoustic Lab** — upload or generate sounds; waveform, spectrogram, FFT/PSD with comparison, band energy.
-  Identification fuses YAMNet (521 AudioSet classes, Apache-2.0), optional BirdNET bird species
-  (CC BY-NC-SA, off by default), a **farm model you train on your own labelled recordings** (e.g. confirmed
-  mole activity) and an experimental underground-pattern detector. Every result says *probable / possible /
-  unknown* with evidence and a verification step; thresholds are shown as uncalibrated.
-- **Crop Advisor** — click a field on the satellite map: 5 years of climate (Open-Meteo ERA5) + modelled
-  soil (ISRIC SoilGrids) → 19 crops ranked S1–N with the limiting factor, irrigation need, cost-saving
-  tips and integrated rice systems (duck, fish, crab, crayfish) with **EU legal status** and sources.
-- **ESP32** — add a node, provision a per-device secret, download `config.h`, flash
-  [firmware/esp32_agroai](firmware/esp32_agroai/README.md). Telemetry and audio are HMAC-signed.
-- Simulator, sensors, alerts, rules-based assessment, optional LLM explanations (Anthropic / Ollama / none).
+[![CI](https://github.com/armnex-maan/AgroAI/actions/workflows/ci.yml/badge.svg)](https://github.com/armnex-maan/AgroAI/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React_18-frontend-61DAFB?logo=react&logoColor=black)
+![three.js](https://img.shields.io/badge/three.js-3D-000000?logo=threedotjs&logoColor=white)
+![ESP32](https://img.shields.io/badge/ESP32-LoRa_868-E7352C?logo=espressif&logoColor=white)
+![Licenza](https://img.shields.io/badge/licenza-tutti_i_diritti_riservati-lightgrey)
 
-Quick start without Docker: `.\scripts\dev-up.ps1` (see [docs/DEV.md](docs/DEV.md)).
+[Funzioni](#funzioni) · [Screenshot](#screenshot) · [Architettura](#architettura) · [Avvio rapido](#avvio-rapido) ·
+[Stato del progetto](#stato-del-progetto) · [Documentazione](#documentazione)
 
-## Status — Phase 0 + 1
+<img src="docs/images/planner-3d.png" alt="Visual Farm Planner 3D di AgroAI" width="900">
 
-Delivered now:
+</div>
 
-- Monorepo (backend + frontend + docker-compose)
-- PostgreSQL + TimescaleDB schema, Alembic migrations
-- FastAPI backend with HMAC-authenticated telemetry ingestion
-- Pluggable hardware abstraction layer (Simulated + MQTT stub)
-- Sensor simulator with 4 scenarios (healthy, water_stress, underground_activity, bird_activity)
-- RQ + Redis worker for background tasks
-- WebSocket live telemetry stream
-- React + Vite + TS dashboard — Overview, Sensors, Simulation Lab fully wired; remaining pages scaffolded
-- Provenance tagging: every record carries `source` (simulation / device / manual / forecast)
-- Pytest suite
+---
 
-Later phases (acoustic worker, vision, prediction engine, MQTT ingest, deterrent devices) are documented in [docs/ROADMAP.md](docs/ROADMAP.md).
+## Perché AgroAI
 
-## Requirements
+Le decisioni in campo dipendono spesso da informazioni sparse: sensori isolati, meteo, analisi del terreno, storico
+delle colture e regole regionali che non parlano tra loro. AgroAI le riunisce in un'unica piattaforma e le trasforma
+in indicazioni comprensibili, **sempre con la fonte dei dati e senza presentare un consiglio come un obbligo**.
 
-- Docker + Docker Compose (recommended)
-- Or: Python 3.11+, Node 20+, PostgreSQL 15+ with TimescaleDB, Redis 7+
+La piattaforma funziona anche **senza hardware**, grazie a un simulatore realistico: ogni dato porta l'etichetta della sua
+origine (`DEMO`, `SENSORE`, previsione, inserito a mano) e i dati simulati non si mescolano mai con quelli reali.
 
-## Quick start (Docker)
+## Funzioni
+
+| Modulo | Cosa fa |
+|---|---|
+| **AgroMonitor** | Telemetria dei sensori (umidità e pH del terreno, temperatura, umidità dell'aria), avvisi, storico, flusso in tempo reale via WebSocket. Telemetria firmata HMAC da ESP32. |
+| **AgroSound** | Laboratorio acustico: forma d'onda, spettrogramma, FFT/PSD. Riconoscimento con YAMNet, Google Perch 2.0 (oltre 14.000 specie) filtrato sulle specie osservate in zona (iNaturalist), BirdNET opzionale, modello addestrabile sulle registrazioni della propria azienda. Esito sempre «probabile / possibile / sconosciuto» con il modo per verificarlo. |
+| **Crop Advisor** | Si tocca il campo sulla mappa satellitare: 5 anni di clima (Open-Meteo ERA5) e suolo modellato (ISRIC SoilGrids) → 19 colture in ordine di idoneità, fattore limitante, fabbisogno irriguo, consigli per risparmiare, sistemi integrati per il riso con lo stato normativo UE. |
+| **Rotazione colturale** | Appezzamenti tracciati sulla mappa con area reale, divisione in parti, storico per parte, piano 2027–2030 controllato con le regole regionali (livelli: obbligatoria, disciplinare, buona pratica, suggerimento) e le loro fonti. |
+| **Visual Farm Planner 3D** | L'azienda in 3D: terreno, colture con modelli botanici e fasi di crescita, serre, edifici, strade, frutteti, irrigazione. Editor per spostare e ridimensionare le parti, filari dichiarati, versioni salvate con ripristino. |
+| **Generatore AI di layout** | Fino a tre proposte di suddivisione di un appezzamento, ognuna con il piano di rotazione calcolato dal motore e cifre per confrontarle. |
+| **Consigli irrigui** | Fabbisogno mese per mese con Kc da FAO-56 (tabella 12) × ET0 locale meno la pioggia utile; sistema suggerito accanto a quello dichiarato; dimostrazione animata di goccia, pioggia e solchi. |
+| **Salute delle piante e rimedi** | Valutazione visiva da foto (non una diagnosi), catalogo di rimedi naturali e biologici con fonti EPPO/UE. |
+| **Dispositivi** | Registrazione dei nodi ESP32, segreto per dispositivo, download di `config.h`, firmware per nodo LoRa e gateway. |
+| **IA modulare** | Spiegazioni testuali opzionali con fornitori intercambiabili (Anthropic, NVIDIA, Ollama locale o nessuno). L'IA riscrive i risultati delle regole: non introduce nuove misure. |
+
+## Screenshot
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/planner-3d.png" alt="Planner 3D"><br><sub><b>Visual Farm Planner 3D</b> — colture, boschi e cielo reali, piano 2027–2030</sub></td>
+<td width="50%"><img src="docs/images/planner-2d.png" alt="Planner 2D"><br><sub><b>Vista 2D</b> — parti dell'appezzamento colorate per coltura</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/crop-advisor.png" alt="Crop Advisor"><br><sub><b>Crop Advisor</b> — scelta del campo sulla mappa satellitare</sub></td>
+<td><img src="docs/images/acoustic-lab.png" alt="AgroSound"><br><sub><b>AgroSound</b> — analisi acustica con esito verificabile</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/simulation-lab.png" alt="Modalità demo"><br><sub><b>Modalità demo</b> — scenari simulati, dati sempre etichettati</sub></td>
+<td><img src="docs/images/rotation-map.png" alt="Rotazione colturale"><br><sub><b>Rotazione colturale</b> — appezzamenti, storico e piano</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/home.png" alt="Home"><br><sub><b>Home</b> — stato del campo e accessi rapidi</sub></td>
+<td><img src="docs/images/devices.png" alt="Dispositivi ESP32"><br><sub><b>Dispositivi ESP32</b> — registrazione e configurazione dei nodi</sub></td>
+</tr>
+</table>
+
+## Architettura
+
+```mermaid
+flowchart LR
+  subgraph Campo
+    N1[Nodo ESP32-S3<br/>sensori + LoRa 868]
+    N2[Paletto AgroAI Stake<br/>solare + LoRa]
+  end
+  GW[Gateway LoRa<br/>Heltec V3]
+  SIM[Simulatore<br/>scenari demo]
+  subgraph Backend [Backend FastAPI]
+    ING[Ingest telemetria<br/>HMAC]
+    AG[Agronomia<br/>clima · suolo · rotazione · irrigazione]
+    AU[Audio<br/>YAMNet · Perch · BirdNET]
+    AI[IA modulare<br/>Anthropic · NVIDIA · Ollama]
+    DB[(PostgreSQL + TimescaleDB<br/>SQLite in sviluppo)]
+  end
+  EXT[Open-Meteo ERA5<br/>ISRIC SoilGrids<br/>iNaturalist]
+  UI[App web React<br/>dashboard · mappa · planner 3D]
+
+  N1 -- LoRa --> GW
+  N2 -- LoRa --> GW
+  GW -- WiFi / HTTPS --> ING
+  SIM --> ING
+  ING --> DB
+  EXT --> AG
+  AG --> DB
+  AU --> DB
+  AI --> UI
+  DB --> UI
+  UI -- REST + WebSocket --> Backend
+```
+
+Dettagli in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/API.md](docs/API.md).
+
+## Avvio rapido
+
+### Windows, senza Docker
+
+Requisiti: Python 3.11+, Node.js 20+.
 
 ```powershell
-cp .env.example .env
+# backend
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -e ".[dev]"
+copy ..\.env.example .env
+
+# frontend
+cd ..\frontend
+npm install
+```
+
+Poi doppio clic su **`Avvia AgroAI.bat`** (API su http://localhost:8000, app su http://localhost:5173) e
+**`Ferma AgroAI.bat`** per spegnere. In sviluppo il database è SQLite e viene creato al primo avvio.
+
+### Con Docker
+
+```powershell
+copy .env.example .env
 docker compose up --build
 ```
 
-Then:
+API: http://localhost:8000/docs · App: http://localhost:5173
 
-- API: http://localhost:8000/docs
-- Frontend: http://localhost:5173
-- MQTT (future): localhost:1883
-
-## Local dev (no Docker)
+### Test
 
 ```powershell
-# Backend
 cd backend
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -e .[dev]
-alembic upgrade head
-uvicorn app.main:app --reload
-
-# Frontend (new terminal)
-cd frontend
-npm install
-npm run dev
-
-# Worker (new terminal)
-cd backend
-.venv\Scripts\Activate.ps1
-python -m app.simulation.worker
+.venv\Scripts\python -m pytest -q
+cd ..\frontend
+npx tsc --noEmit
 ```
 
-## Architecture
+## Struttura del repository
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/API.md](docs/API.md).
+```
+backend/     API FastAPI, modelli SQLAlchemy, migrazioni Alembic, motori agronomici e audio, test
+frontend/    app React + Vite + TypeScript, planner 3D (three.js / react-three-fiber), asset CC0
+firmware/    nodo ESP32-S3 LoRa, gateway LoRa → WiFi, sketch ESP32 di base
+hardware/    progetti del nodo e del paletto AgroAI Stake (CAD, STL, render, schema)
+docs/        architettura, API, roadmap, sviluppo, sicurezza, immagini
+infra/       configurazione del broker MQTT
+scripts/     script di avvio per lo sviluppo
+.claude/     configurazione e skill di sviluppo del planner
+```
 
-## Important disclaimers
+## Stato del progetto
 
-- **Underground animal detection** is an experimental signal-analysis module. It never returns species IDs — only pattern evidence. There is no validated per-species frequency signature for European moles in peer-reviewed literature.
-- **Acoustic deterrents** are simulated only. Physical sound emission is disabled by default and must be explicitly authorized. Ultrasonic bird deterrence is not supported by evidence.
-- **Crop vision** results are preliminary visual assessments, not disease diagnoses.
-- **BirdNET** (CC BY-NC-SA 4.0) is an optional module — disabled by default. YAMNet (Apache-2.0) is the default audio classifier.
+AgroAI è un progetto in sviluppo. Per onestà, ogni parte è classificata così:
+
+| Stato | Parti |
+|---|---|
+| **Funziona** (software, provato con test e nel browser) | Dashboard, simulatore e modalità demo, telemetria firmata, Crop Advisor, laboratorio acustico, rotazione colturale, planner 3D con editor, salvataggio e versioni, generatore di layout, consigli irrigui |
+| **Parziale** | Integrazione MQTT, previsioni meteo negli avvisi, valutazione visiva delle piante (servono foto reali per giudicarne l'accuratezza) |
+| **Sperimentale** | Rilevamento di attività nel sottosuolo da suono e vibrazione: restituisce indizi, mai una specie. Non esistono prove che le vibrazioni allontanino le talpe ([hardware/agroai-stake-v1](hardware/agroai-stake-v1/README.md)) |
+| **Pianificato** | Prova del firmware su schede reali, PCB, validazione in campo con agricoltori e agronomi, terreno reale (DEM) nel planner |
+
+La [roadmap](docs/ROADMAP.md) riporta le fasi in dettaglio. Il firmware **compila** ma **non è ancora stato provato su
+hardware reale**.
+
+## Dati e fonti
+
+| Dato | Fonte |
+|---|---|
+| Clima storico ed evapotraspirazione (ET0) | Open-Meteo, rianalisi ERA5 (CC BY 4.0) |
+| Suolo modellato | ISRIC SoilGrids (CC BY 4.0) |
+| Altezze e coefficienti colturali Kc | FAO, Irrigation and Drainage Paper 56, tabella 12 |
+| Efficienze dei sistemi irrigui | FAO, Irrigation Water Management, Training Manual 4 |
+| Regole di rotazione | Disciplinari regionali di produzione integrata (fonte, regione e anno per ogni regola) |
+| Specie presenti in zona | iNaturalist |
+| Texture, cielo e modelli 3D | Poly Haven (CC0), vedi [CREDITS](frontend/public/planner/CREDITS.md) |
+
+Licenze delle componenti di terze parti: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Principi
+
+- **Nessun dato inventato:** se un valore non ha una fonte, l'app scrive «non disponibile».
+- **Consigli, non obblighi:** ogni indicazione dichiara il suo livello e la sua fonte.
+- **Dati demo separati:** le simulazioni sono sempre etichettate e non entrano mai tra le misure reali.
+- **Sicurezza:** i dissuasori acustici fisici sono disattivati di default e richiedono un'autorizzazione esplicita
+  ([docs/SAFETY.md](docs/SAFETY.md)).
+
+## Documentazione
+
+- [Architettura](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Roadmap](docs/ROADMAP.md) · [Sviluppo](docs/DEV.md)
+- [Visual Farm Planner](docs/PLANNER.md) · [Sicurezza](docs/SAFETY.md) · [Modello per le piante](docs/plant-model.md)
+- Firmware: [nodo LoRa](firmware/agroai_node_v1/README.md) · [gateway](firmware/agroai_lora_gateway/README.md) · [ESP32 base](firmware/esp32_agroai/README.md)
+- Hardware: [AgroAI Stake v1](hardware/agroai-stake-v1/README.md) · [Nodo v1](hardware/agroai-node-v1/README.md)
+- [Changelog](CHANGELOG.md) · [Segnalare un problema di sicurezza](SECURITY.md)
+
+## Licenza
+
+Copyright © 2026 armnex-maan. **Tutti i diritti riservati.** Il codice è pubblicato per essere consultato; non è concesso
+alcun permesso di copia, modifica o distribuzione senza autorizzazione scritta. Vedi [LICENSE](LICENSE).

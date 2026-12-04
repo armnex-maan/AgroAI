@@ -15,3 +15,15 @@
 | 4b | Bench test firmware on real ESP32 + sensors; piezo/geophone ground-vibration node | next |
 | 5 | Simulated deterrent devices + authorization gate + welfare/safety banners | planned |
 | 6 | Field validation: collect labelled mole / non-mole recordings, publish model metrics | needs field data |
+| R1 | Rotazione colturale: appezzamenti tracciati sulla mappa con area reale, parti, storico, piano pluriennale con regole regionali a livelli e fonti | ✅ |
+| P1 | Visual Farm Planner – motore 3D: terreno dimostrativo, cielo HDRI, ombre, boschi con foglie fotografate, qualità adattiva | ✅ |
+| P2 | Colture 3D: 14 modelli botanici GLB con LOD, fasi di crescita dal calendario, altezze FAO-56 | ✅ |
+| P3 | Elementi aziendali: edifici, serre, reti, recinzioni, macchine, cisterne, strade, frutteti, vigneti, irrigatori | ✅ |
+| P4 | Editor interattivo: sposta e ridimensiona parti ed elementi, nuove parti, filari dichiarati, sposta colture | ✅ |
+| P5 | Salvataggio unico (transazione), versioni con ripristino, bozze conservate nel browser | ✅ |
+| P6 | Generatore AI di layout con piano di rotazione e confronto | ✅ |
+| P7 | Consigli irrigui (Kc FAO-56 × ET0 locale) e dimostrazione animata | ✅ |
+| H1 | AgroAI Stake v1: paletto solare LoRa, progetto CAD e schema | proposta — non costruito |
+| H2 | Firmware nodo LoRa e gateway (core ESP32 4.0, RadioLib 8) | compila — **non provato su hardware** |
+| H3 | PCB, prototipo e prova in campo con gruppo di controllo | pianificato |
+| P8 | Terreno reale (DEM Copernicus/TINITALY) nel planner | interfaccia pronta, dati da collegare |
