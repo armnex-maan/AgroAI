@@ -1,6 +1,7 @@
 # AgroAI Node v1 — firmware
 
-> **Stato:** scritto per Arduino-ESP32 core 3.x + RadioLib 7.x. **Non ancora compilato né provato su hardware reale.**
+> **Stato:** compila senza errori con Arduino-ESP32 core **4.0.0** + RadioLib **8.0.0** (scheda *Heltec WiFi LoRa 32(V3)*, 24/11/2026,
+> varianti WiFi, LoRa, banco e minima). **Non ancora provato su hardware reale.**
 > Prima di usarlo in campo: prova al banco con `BENCH_MODE 1`.
 
 Hardware: [`hardware/agroai-node-v1`](../../hardware/agroai-node-v1/README.md) (Heltec WiFi LoRa 32 V3, pannello + 18650, scatola IP65).
@@ -58,8 +59,8 @@ Dati inviati in più rispetto al firmware generico: `battery_voltage` (V), `irri
    - spunta i sensori montati: "Valvola" e "Flussimetro" attivano l'irrigazione, "Tensione batteria" la lettura della batteria.
 2. **Crea chiave** → scarica `config.h` → mettilo in questa cartella. Per WiFi compila anche `WIFI_SSID`/`WIFI_PASSWORD`.
 3. Arduino IDE:
-   - Boards Manager → **esp32 by Espressif 3.x**;
-   - Library Manager → **RadioLib**, **OneWire**, **DallasTemperature**;
+   - Boards Manager → **esp32 by Espressif 4.0** (testato in compilazione con 4.0.0);
+   - Library Manager → **RadioLib 8.x**, **OneWire**, **DallasTemperature**;
    - scheda: *Heltec WiFi LoRa 32(V3)* (o *ESP32S3 Dev Module*).
 4. **Banco**: in `config.h` metti `BENCH_MODE 1`, carica il programma e apri il monitor seriale a 115200 baud. Comandi disponibili:
    - `r` leggi sensori;

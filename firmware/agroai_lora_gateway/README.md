@@ -1,6 +1,6 @@
 # AgroAI LoRa gateway
 
-> **Stato:** non ancora compilato né provato su hardware reale.
+> **Stato:** compila con Arduino-ESP32 core 4.0.0 + RadioLib 8.0.0 (24/11/2026). Non ancora provato su hardware reale.
 
 Un secondo **Heltec WiFi LoRa 32 V3** che resta in casa, alimentato via USB e collegato al WiFi.
 
@@ -14,8 +14,8 @@ Non conosce le chiavi dei nodi.
 ## Passi
 
 1. Arduino IDE:
-   - **esp32 by Espressif 3.x**;
-   - libreria **RadioLib**.
+   - **esp32 by Espressif 4.0**;
+   - libreria **RadioLib 8.x**.
 2. Copia `config.example.h` in `config.h` e inserisci:
    - WiFi;
    - indirizzo del server (quello mostrato in AgroAI → Dispositivi).
