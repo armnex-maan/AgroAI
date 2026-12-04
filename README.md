@@ -14,7 +14,7 @@ la rotazione delle colture e la pianificazione 3D dell'azienda agricola.
 ![ESP32](https://img.shields.io/badge/ESP32-LoRa_868-E7352C?logo=espressif&logoColor=white)
 ![Licenza](https://img.shields.io/badge/licenza-tutti_i_diritti_riservati-lightgrey)
 
-[Salute delle piante](#salute-delle-piante-malattie-dalla-foto) · [Funzioni](#funzioni) · [Screenshot](#screenshot) ·
+[Salute delle piante](#salute-delle-piante-malattie-dalla-foto) · [Telefono](#anche-sul-telefono) · [Funzioni](#funzioni) · [Screenshot](#screenshot) ·
 [Architettura](#architettura) · [Avvio rapido](#avvio-rapido) · [Stato del progetto](#stato-del-progetto) · [Documentazione](#documentazione)
 
 <img src="docs/images/home.png" alt="Home di AgroAI: stato del campo, consiglio AI e accessi rapidi" width="900">
@@ -72,6 +72,24 @@ laboratorio**: ogni risultato dice cosa la foto non permette di capire e come ve
 I valori su serra, frutti e ortaggi sono probabilmente ottimistici (piante simili fotografate più volte). Il modello non
 conosce alcune malattie del frutto (per esempio peronospora e marciume apicale): per questo il suo «sì» sui frutti conta poco.
 Dettagli, dataset e limiti in [docs/plant-model.md](docs/plant-model.md).
+
+## Anche sul telefono
+
+L'app è pensata per essere usata in campo: sul telefono ha la barra di navigazione in basso, schede a una colonna e la
+fotocamera per le foto delle piante. Le stesse funzioni della versione desktop, senza installare nulla.
+
+<table>
+<tr>
+<td width="33%"><img src="docs/images/m-home.png" alt="Home sul telefono"><br><sub><b>Home</b></sub></td>
+<td width="33%"><img src="docs/images/m-vision-result.png" alt="Salute delle piante sul telefono"><br><sub><b>Salute delle piante</b> — foto e risultato</sub></td>
+<td width="33%"><img src="docs/images/m-vision-causes.png" alt="Cause e cura sul telefono"><br><sub><b>Cause possibili e cura</b></sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/m-planner.png" alt="Planner 3D sul telefono"><br><sub><b>Planner 3D</b></sub></td>
+<td><img src="docs/images/m-advisor.png" alt="Crop Advisor sul telefono"><br><sub><b>Crop Advisor</b> — mappa satellitare</sub></td>
+<td><img src="docs/images/m-sensors.png" alt="Sensori sul telefono"><br><sub><b>Analisi dei sensori</b></sub></td>
+</tr>
+</table>
 
 ## Funzioni
 
